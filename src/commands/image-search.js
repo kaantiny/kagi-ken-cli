@@ -10,10 +10,7 @@ import { AUTHENTICATION_HELP } from "../utils/help-text.js";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
 
-const IMAGE_ENDPOINTS = [
-  "https://kagi.com/html/images",
-  "https://kagi.com/html/image",
-];
+const IMAGE_ENDPOINT = "https://kagi.com/html/images";
 
 /**
  * Performs an image search on Kagi.com and returns structured results.
@@ -39,45 +36,33 @@ async function imageSearch(query, token, limit = 10) {
     throw new Error("Limit must be a positive integer");
   }
 
-  const errors = [];
+  const url = new URL(IMAGE_ENDPOINT);
+  url.searchParams.set("q", query);
 
-  for (const endpoint of IMAGE_ENDPOINTS) {
-    const url = new URL(endpoint);
-    url.searchParams.set("q", query);
+  try {
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": USER_AGENT,
+        "Cookie": `kagi_session=${token}`,
+      },
+    });
 
-    try {
-      const response = await fetch(url, {
-        headers: {
-          "User-Agent": USER_AGENT,
-          "Cookie": `kagi_session=${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          throw new Error("Invalid or expired session token");
-        }
-        errors.push(`${endpoint}: HTTP ${response.status} ${response.statusText}`);
-        continue;
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Invalid or expired session token");
       }
-
-      const html = await response.text();
-      const results = parseImageResults(html, limit);
-      return { data: results };
-    } catch (error) {
-      if (error.code === "ENOTFOUND" || error.code === "ECONNREFUSED") {
-        throw new Error("Network error: Unable to connect to Kagi");
-      }
-      if (error.message === "Invalid or expired session token") {
-        throw error;
-      }
-      errors.push(`${endpoint}: ${error.message}`);
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-  }
 
-  throw new Error(
-    `Unable to fetch image search results (${errors.join("; ")})`,
-  );
+    const html = await response.text();
+    const results = parseImageResults(html, limit);
+    return { data: results };
+  } catch (error) {
+    if (error.code === "ENOTFOUND" || error.code === "ECONNREFUSED") {
+      throw new Error("Network error: Unable to connect to Kagi");
+    }
+    throw error;
+  }
 }
 
 /**

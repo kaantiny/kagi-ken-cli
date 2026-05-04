@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - `image-search` command with `image` and `images` aliases for Kagi Images results.
-- Local Kagi image HTML parser using the `/html/images` endpoint with `/html/image` fallback.
+- Local Kagi image HTML parser using the `/html/images` endpoint.
 - `--limit` support for image search results.
 
 ## [1.7.0] - 2026-02-15
