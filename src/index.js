@@ -8,6 +8,7 @@
 import { Command } from "commander";
 import { readFileSync } from "node:fs";
 import { createSearchCommand } from "./commands/search.js";
+import { createImageSearchCommand } from "./commands/image-search.js";
 import { createSummarizeCommand } from "./commands/summarize.js";
 import { AUTHENTICATION_HELP } from "./utils/help-text.js";
 
@@ -40,7 +41,7 @@ function createHelpCommand(program) {
         command.help();
       } else {
         console.error(`Unknown command: ${commandName}`);
-        console.error("Available commands: search, summarize, help");
+        console.error("Available commands: search, image-search, summarize, help");
         process.exit(1);
       }
     });
@@ -58,21 +59,23 @@ function main() {
   program
     .name("kagi-ken-cli")
     .description(
-      "Search Kagi.com using session tokens and return structured JSON results matching the Kagi API format",
+      "Search Kagi.com services using session tokens and return structured JSON results",
     )
     .version(version)
     .addHelpText(
       "after",
       `
 Commands:
-  search      Search Kagi.com and return JSON results
-  summarize   Summarize content from URL or text using Kagi's summarizer
-  help        Display help for a command
+  search        Search Kagi.com and return JSON results
+  image-search  Search Kagi Images and return JSON results (aliases: image, images)
+  summarize     Summarize content from URL or text using Kagi's summarizer
+  help          Display help for a command
 
 Examples:
   $ kagi-ken-cli search "steve jobs" --token a1b2c3d4e5f6g7h8i9j0
+  $ kagi-ken-cli image-search "steve jobs" --limit 5
   $ kagi-ken-cli summarize --url "https://example.com" --type summary
-  $ kagi-ken-cli help search
+  $ kagi-ken-cli help image-search
   $ kagi-ken-cli summarize --help
 
 ${AUTHENTICATION_HELP}
@@ -81,6 +84,7 @@ ${AUTHENTICATION_HELP}
 
   // Add commands
   program.addCommand(createSearchCommand());
+  program.addCommand(createImageSearchCommand());
   program.addCommand(createSummarizeCommand());
   program.addCommand(createHelpCommand(program));
 

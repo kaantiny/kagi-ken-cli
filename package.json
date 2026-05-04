@@ -1,7 +1,7 @@
 {
   "name": "kagi-ken-cli",
   "version": "1.7.0",
-  "description": "A CLI tool providing access to Kagi.com services (search and summarizer) using session tokens. Outputs structured JSON matching official API schemas.",
+  "description": "A CLI tool providing access to Kagi.com services (search, image search, and summarizer) using session tokens. Outputs structured JSON matching official API schemas.",
   "type": "module",
   "main": "src/index.js",
   "bin": {
@@ -20,6 +20,8 @@
   "keywords": [
     "kagi",
     "search",
+    "image-search",
+    "images",
     "summarizer",
     "cli"
   ],
@@ -27,9 +29,10 @@
   "license": "MIT",
   "dependencies": {
     "commander": "^14.0.0",
-    "kagi-ken": "github:czottmann/kagi-ken#1.3.0"
+    "kagi-ken": "github:czottmann/kagi-ken#1.3.0",
+    "cheerio": "^1.1.2"
   },
-"repository": {
+  "repository": {
     "type": "git",
     "url": "git+https://github.com/czottmann/kagi-ken-cli.git"
   },

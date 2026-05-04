@@ -3,9 +3,10 @@
 A lightweight Node CLI wrapper around the [`kagi-ken` package](https://github.com/czottmann/kagi-ken), providing command-line access to Kagi.com services using Kagi session tokens:
 
 - **Search**: Searches Kagi.com and returns structured JSON data matching Kagi's official search API schema
+- **Image Search**: Searches Kagi Images via the HTML image results endpoint and returns structured JSON
 - **Summarizer**: Uses Kagi's Summarizer to create summaries from URLs or text content
 
-Unlike the official Kagi API which requires API access, this CLI uses your existing Kagi session to access both search and summarization features. The CLI handles command-line parsing and authentication while the core `kagi-ken` package provides all the Kagi integration functionality.
+Unlike the official Kagi API which requires API access, this CLI uses your existing Kagi session to access search, image search, and summarization features. The CLI handles command-line parsing and authentication while the core `kagi-ken` package provides web search and summarization functionality.
 
 _"Kagi-ken"_ is a portmanteau of _"Kagi"_ (the service) and _"token"_.
 
@@ -15,8 +16,9 @@ The [Kagi API](https://help.kagi.com/kagi/api/overview.html) requires a separate
 
 - Using your existing Kagi session token (no additional API costs)
 - Parsing Kagi's HTML search results into structured JSON (matching official API format)
+- Parsing Kagi's HTML image results into structured JSON
 - Accessing Kagi's Summarizer for URL and text summarization
-- Providing a unified CLI interface for both services
+- Providing a unified CLI interface for these services
 
 
 ## Showcase
@@ -34,6 +36,9 @@ echo "$kagi_session_token" > ~/.kagi_session_token
 # Search and get JSON results
 kagi-ken-cli search "steve jobs"
 
+# Search images and get JSON results
+kagi-ken-cli image-search "steve jobs" --limit 5
+
 # Summarize a URL (default: type=summary, language=EN)
 kagi-ken-cli summarize --url "https://en.wikipedia.org/wiki/Steve_Jobs"
 
@@ -46,6 +51,7 @@ kagi-ken-cli summarize --text "Long article content..." --type takeaway --langua
 ```bash
 # Pass token directly for any command
 kagi-ken-cli search "steve jobs" --token $kagi_session_token
+kagi-ken-cli images "steve jobs" --token $kagi_session_token
 kagi-ken-cli summarize --url "https://example.com" --token $kagi_session_token
 ```
 
@@ -69,6 +75,28 @@ Results match the [Kagi Search API schema](https://help.kagi.com/kagi/api/search
     {
       "t": 1,
       "list": ["steve jobs death", "steve jobs quotes", "steve jobs film"]
+    }
+  ]
+}
+```
+
+#### Image Search Results
+Image search results are parsed from Kagi's HTML image results page:
+
+- **Image Results** (`t: 2`): Image results with `image_url`, `thumbnail_url`, source page `url`, `title`, `source`, and dimensions when available
+
+```json
+{
+  "data": [
+    {
+      "t": 2,
+      "image_url": "https://example.com/image.jpg",
+      "thumbnail_url": "https://p.kagi.com/proxy/images?c=...",
+      "url": "https://example.com/page",
+      "title": "Example image",
+      "source": "example.com",
+      "width": 1200,
+      "height": 800
     }
   ]
 }
@@ -120,8 +148,8 @@ Since you're basically using the web search, **this tool inherits the setting in
 ## Technical Details
 
 - **Architecture**: ES Modules with command-based CLI structure using Commander.js wrapper around core kagi-ken package
-- **Core Package**: `kagi-ken` package handles HTTP requests, HTML parsing, stream processing, and result formatting
-- **Authentication**: Session token resolution handled by CLI, passed to core package functions
+- **Core Package**: `kagi-ken` package handles web search and summarizer requests; the CLI implements image search parsing locally until core support exists
+- **Authentication**: Session token resolution handled by CLI, passed to core package functions or used as a Kagi session cookie for image search
 - **Error Handling**: CLI handles command-line errors, core package handles network and parsing errors
 - **Module System**: Native ES6 imports with `node:` prefix for built-in modules and named imports from kagi-ken
 
